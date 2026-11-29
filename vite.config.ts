@@ -163,6 +163,16 @@ export default defineConfig(({ command }) => {
               2
             )
           });
+          for (const file of [
+            "LICENSE", "THIRD_PARTY_NOTICES.md",
+            "licenses/AGPL-3.0.txt", "licenses/GPL-2.0.txt", "licenses/LGPL-2.1.txt"
+          ]) {
+            this.emitFile({
+              type: "asset",
+              fileName: `licenses/texyon/${file}`,
+              source: readFileSync(new URL(`./node_modules/@texyon/wasm/${file}`, import.meta.url))
+            });
+          }
           if (!selfHosted) {
             this.emitFile({
               type: "asset",
@@ -239,6 +249,15 @@ export default defineConfig(({ command }) => {
           maximumFileSizeToCacheInBytes: 24 * 1024 * 1024,
           runtimeCaching: [
             {
+              urlPattern: /\/assets\/texyon(?:_wasm-[^/]+\.wasm|-pack\.tar-[^/]+\.gz)$/,
+              handler: "CacheFirst",
+              options: {
+                cacheName: `typr-${deploymentChannel}-texyon-assets`,
+                expiration: { maxEntries: 4, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [200] }
+              }
+            },
+            {
               urlPattern:
                 /\/(?:assets\/.*|typst\/typst_ts_web_compiler_bg)\.(?:wasm|otf|ttf)$/,
               handler: "CacheFirst",
@@ -274,7 +293,7 @@ export default defineConfig(({ command }) => {
     optimizeDeps: {
       // Both packages resolve sibling WASM files with import.meta.url. Keeping
       // them out of Vite's flattened dependency cache preserves those URLs.
-      exclude: ["harper.js", "ratex-wasm"],
+      exclude: ["@texyon/wasm", "harper.js", "ratex-wasm"],
       include: ["pdfjs-dist/build/pdf.worker.mjs"]
     },
     test: {

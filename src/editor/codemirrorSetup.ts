@@ -106,6 +106,7 @@ interface EditorSetupOptions {
   language: SourceLanguage;
   snippetSource: CompletionSource;
   latexProjectCompletionSource: CompletionSource;
+  texyonCompletionSource?: CompletionSource;
   vimLatex: VimLatexPreferences;
   onVimLatexOpenFile: (reference: string) => void;
   onVimLatexNavigateDiagnostic: (direction: -1 | 1) => void;
@@ -442,6 +443,7 @@ export function createEditorExtensions({
   language,
   snippetSource,
   latexProjectCompletionSource,
+  texyonCompletionSource,
   vimLatex,
   onVimLatexOpenFile,
   onVimLatexNavigateDiagnostic,
@@ -612,6 +614,7 @@ export function createEditorExtensions({
         (vimLatex.completion || vimLatex.packageIntelligence)
           ? [
               latexProjectCompletionSource,
+              ...(texyonCompletionSource ? [texyonCompletionSource] : []),
               ...(vimLatex.completion
                 ? [createLatexLanguageCompletionSource(vimLatex.packageIntelligence)]
                 : []),
@@ -619,7 +622,7 @@ export function createEditorExtensions({
               snippetSource
             ]
           : language === "latex"
-            ? [latexEnvironmentCompletionSource, snippetSource]
+            ? [...(texyonCompletionSource ? [texyonCompletionSource] : []), latexEnvironmentCompletionSource, snippetSource]
             : [snippetSource]
     }),
     syntaxHighlightFallbackField,

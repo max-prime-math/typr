@@ -740,7 +740,7 @@ interface CursorZoomAnchor {
   yRatio: number;
 }
 
-function useCursorAnchoredZoom(
+export function useCursorAnchoredZoom(
   viewportRef: { current: HTMLElement | null },
   contentRef: { current: HTMLElement | null },
   zoomScale: number

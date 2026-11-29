@@ -18,3 +18,12 @@ License 2.0. The exact license text and checksum-pinned browser assets are
 installed by `npm run tylax:assets`.
 
 - Tylax v0.3.7, copyright its contributors
+
+## Texyon
+
+Typr bundles [Texyon 0.2.1](https://github.com/texyon-org/texyon/tree/48055be65a259b99d4ca9e33aa2afc220984a4ab)
+for experimental browser-based XeLaTeX. The TypeScript host is MIT licensed.
+The WASM build links MuPDF and dvipdfmx and is distributed under
+AGPL-3.0-or-later. The TeX Live pack's files retain their own licenses. The
+[license and corresponding source index](public/licenses/texyon/README.md)
+ships at `licenses/texyon/README.md` with the upstream notices and licenses.

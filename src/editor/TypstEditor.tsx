@@ -9,6 +9,7 @@ import {
 import type { MutableRefObject } from "react";
 import { snippet } from "@codemirror/autocomplete";
 import type { CompletionSource } from "@codemirror/autocomplete";
+import type { EngineCommand } from "@texyon/wasm";
 import { undo, redo } from "@codemirror/commands";
 import {
   findNext as cmFindNext,
@@ -120,6 +121,7 @@ interface TypstEditorProps {
   sourcePath?: string;
   latexProjectFiles?: LatexProjectFile[];
   latexPackageNames?: string[];
+  texyonCommands?: readonly EngineCommand[];
   onVimLatexOpenPath?: (path: string) => void;
   onVimLatexNavigateDiagnostic?: (direction: -1 | 1) => void;
   onImagePaste?: (file: File) => Promise<boolean> | boolean;
@@ -267,6 +269,7 @@ const TypstEditorComponent = forwardRef<TypstEditorHandle, TypstEditorProps>(fun
   sourcePath = "",
   latexProjectFiles = [],
   latexPackageNames = [],
+  texyonCommands,
   onVimLatexOpenPath,
   onVimLatexNavigateDiagnostic,
   onImagePaste,
@@ -304,6 +307,23 @@ const TypstEditorComponent = forwardRef<TypstEditorHandle, TypstEditorProps>(fun
   const diagnosticsSignatureRef = useRef(
     createDiagnosticsSignature(diagnostics, highlightErrors, relativeLineNumbers)
   );
+  const texyonCommandsRef = useRef(texyonCommands);
+  texyonCommandsRef.current = texyonCommands;
+  const texyonCompletionSource = useMemo<CompletionSource>(() => (context) => {
+    const commands = texyonCommandsRef.current;
+    const match = context.matchBefore(/\\[A-Za-z]*$/);
+    if (!commands?.length || !match || (match.text.length === 1 && !context.explicit)) return null;
+    const prefix = match.text.slice(1);
+    return {
+      from: match.from,
+      options: commands.filter(({ name }) => /^[A-Za-z]+$/.test(name) && name.startsWith(prefix)).map(({ name }) => ({
+        label: `\\${name}`,
+        type: "function",
+        detail: "Texyon",
+        boost: -1
+      }))
+    };
+  }, []);
   const snippetCompletionSource = useMemo<CompletionSource>(
     () => {
       const snippetLanguage = isSnippetLanguage(language) ? language : "markdown";
@@ -822,6 +842,7 @@ const TypstEditorComponent = forwardRef<TypstEditorHandle, TypstEditorProps>(fun
         language,
         snippetSource: snippetCompletionSource,
         latexProjectCompletionSource,
+        texyonCompletionSource,
         vimLatex,
         onVimLatexOpenFile: (reference) => {
           const path = resolveVimLatexProjectPath(
@@ -991,6 +1012,7 @@ const TypstEditorComponent = forwardRef<TypstEditorHandle, TypstEditorProps>(fun
     vimMode,
     snippetCompletionSource,
     latexProjectCompletionSource,
+    texyonCompletionSource,
     vimLatex,
     scrollPersistenceKey,
     onToggleLineWrap

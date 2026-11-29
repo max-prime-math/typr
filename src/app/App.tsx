@@ -70,6 +70,7 @@ import {
   updateLineWrapPreference,
   updateLiveCompilationPreference,
   updatePreviewModePreference,
+  type PreviewModePreference,
   updateMobileKeyboardPreference,
   updatePastedImagePreference,
   updateRelativeLineNumbersPreference,
@@ -176,6 +177,10 @@ import {
 import { useCompilePreviewController } from "./useCompilePreviewController";
 import { resolveCompileResultCompletion } from "./compileResultReuse";
 import { prepareBrowserForLatexCompile } from "./latexCompilePreparation";
+import { createTexyonProject } from "../compiler/texyonProject";
+import { TexyonSession } from "../compiler/texyonSession";
+import { TexyonPreview } from "../preview/TexyonPreview";
+import { useTexyonPreview } from "../preview/useTexyonPreview";
 import { resolvePreviewTextContent } from "./previewContent";
 import {
   buildTypstProjectShadowFiles,
@@ -4391,7 +4396,7 @@ ${nextLine}` : nextLine;
       )
     );
   }, []);
-  const handlePreviewModeChange = useCallback((previewMode: "pdf" | "texpresso") => {
+  const handlePreviewModeChange = useCallback((previewMode: PreviewModePreference) => {
     setSnapshot((currentSnapshot) =>
       updatePreviewModePreference(currentSnapshot, previewMode)
     );
@@ -5312,18 +5317,20 @@ ${nextLine}` : nextLine;
       };
     });
   }, [activePreviewPath, setProjectRepository]);
+  const isTexyonSelected = snapshot.preferences.previewMode === "texyon";
   const isAvailablePreviewTabPath = useCallback(
     (path: string) => {
       const normalizedPath = normalizeWorkspacePath(path);
 
       return (
         !!normalizedPath &&
-        getSourceLanguage(normalizedPath) !== "latex" &&
+        (getSourceLanguage(normalizedPath) !== "latex" ||
+          (isTexyonSelected && isLatexMainSourceFile(normalizedPath))) &&
         (workspaceFilePathSet.has(normalizedPath) ||
           compiledLatexPdfPreviewPathSet.has(normalizedPath))
       );
     },
-    [compiledLatexPdfPreviewPathSet, workspaceFilePathSet]
+    [compiledLatexPdfPreviewPathSet, isTexyonSelected, workspaceFilePathSet]
   );
   useWorkspaceTabPersistence({
     activePreviewPath,
@@ -5530,13 +5537,34 @@ ${nextLine}` : nextLine;
     () => buildDiagramShadowFiles([...savedFigures, locatedDiagram]),
     [locatedDiagram, savedFigures]
   );
+  const texyonTarget = isTexyonSelected && isHydrated ? resolveTexyonTargetPath(
+    activePreviewPath, activePreviewCompileSourcePath, activeSourcePath, selectedProjectRepository
+  ) : null;
+  const texyonProject = useMemo(() => texyonTarget && selectedProjectRepository
+    ? createTexyonProject(
+        selectedProjectRepository, texyonTarget, normalizedActiveSourcePath,
+        sourceEditorValue, diagramShadowAssets
+      )
+    : null, [
+      diagramShadowAssets, normalizedActiveSourcePath, selectedProjectRepository, sourceEditorValue, texyonTarget
+    ]);
+  const { session: texyonSession, state: texyonPreview } = useTexyonPreview(texyonProject);
+  const texyonExportProject = useCallback((project: NonNullable<typeof texyonProject>) => {
+    if (project.key === texyonProject?.key && texyonSession.current) {
+      texyonSession.current.request(project.files);
+      return texyonSession.current.exportPdf();
+    }
+    const session = new TexyonSession(project.primary, () => {});
+    session.request(project.files);
+    return session.exportPdf().finally(() => session.dispose());
+  }, [texyonProject?.key, texyonSession]);
   const isTexpressoPreviewPreferred = snapshot.preferences.previewMode === "texpresso";
   const isTexpressoSourceCandidate = Boolean(
     selectedProjectRepository &&
     activeSourceLanguage === "latex"
   );
   const texpressoProject = useMemo(() => {
-    if (!selectedProjectRepository || !isTexpressoSourceCandidate) {
+    if (!selectedProjectRepository || !isTexpressoSourceCandidate || isTexyonSelected) {
       return null;
     }
     try {
@@ -5561,6 +5589,7 @@ ${nextLine}` : nextLine;
     diagramShadowAssets,
     isPaperView,
     isTexpressoSourceCandidate,
+    isTexyonSelected,
     selectedProjectRepository,
     sourceEditorValue,
     theme.mode,
@@ -7140,6 +7169,10 @@ ${nextLine}` : nextLine;
 
   const runCompile = useCallback(async () => {
     const sourcePath = pendingSourcePathRef.current;
+    if (isTexyonSelected && getSourceLanguage(sourcePath) === "latex") {
+      texyonSession.current?.retry();
+      return;
+    }
 
     if (compileInFlightRef.current || !isHydrated) {
       setCompilePreviewsByPath((currentPreviews) => {
@@ -7514,15 +7547,21 @@ ${nextLine}` : nextLine;
     companionConnection,
     compiler,
     isHydrated,
+    isTexyonSelected,
     openPreviewTab,
     prepareForLatexCompile,
     scheduleCompileAfterPaint,
+    texyonSession,
     saveGeneratedLatexPdfToProject
   ]);
 
   const queueCompile = useCallback((debounced: boolean) => {
     const sourcePath = activeSourcePathRef.current;
     const sourceLanguage = getSourceLanguage(sourcePath);
+    if (isTexyonSelected && sourceLanguage === "latex") {
+      texyonSession.current?.retry();
+      return;
+    }
     const source =
       sourceLanguage === "typst"
         ? createThemedPreviewSource(
@@ -7542,8 +7581,10 @@ ${nextLine}` : nextLine;
     });
   }, [
     isPaperView,
+    isTexyonSelected,
     runCompile,
     scheduleCompilePreview,
+    texyonSession,
     theme
   ]);
 
@@ -7656,6 +7697,14 @@ ${nextLine}` : nextLine;
     const nextSource = formatActiveSourceForCompile();
     previewSourceDraftRef.current = nextSource;
 
+    if (isTexyonSelected && sourceLanguage === "latex") {
+      openCompilePreviewTab(sourcePath, { forceActivate: true });
+      texyonSession.current?.edit(normalizedSourcePath, nextSource);
+      texyonSession.current?.retry();
+      setIsCompileOptionsMenuOpen(false);
+      return;
+    }
+
     if (sourceLanguage === "markdown") {
       openCompilePreviewTab(sourcePath);
       setCompileResult(null);
@@ -7744,16 +7793,18 @@ ${nextLine}` : nextLine;
     appendBuildLogEntry,
     clearScheduledCompile,
     formatActiveSourceForCompile,
+    isTexyonSelected,
     openPreviewTab,
     queueCompile,
     selectedLatexCompileProfileId,
-    selectedProjectRepository
+    selectedProjectRepository,
+    texyonSession
   ]);
 
   const handleCompile = useCallback(
     (profileId: LatexCompileProfileId = selectedLatexCompileProfileId) => {
       const projectId = selectedProjectRepositoryRef.current?.id;
-      if (!projectId) {
+      if (!projectId || (isTexyonSelected && getSourceLanguage(activeSourcePathRef.current) === "latex")) {
         performManualCompile(profileId);
         return;
       }
@@ -7766,6 +7817,7 @@ ${nextLine}` : nextLine;
     },
     [
       googleDriveSync.syncOnCompile,
+      isTexyonSelected,
       localFolderSync.syncOnCompile,
       performManualCompile,
       selectedLatexCompileProfileId
@@ -7943,6 +7995,7 @@ ${nextLine}` : nextLine;
   const handleDocumentChange = useCallback((content: string) => {
     previewSourceDraftRef.current = content;
     editedSourcePathRef.current = normalizeWorkspacePath(activeSourcePath);
+    texyonSession.current?.edit(editedSourcePathRef.current, content);
     const pastedImageBinding = pastedImageRenameBindingRef.current;
 
     if (pastedImageBinding && pastedImageBinding.sourcePath === activeSourcePath) {
@@ -7966,7 +8019,7 @@ ${nextLine}` : nextLine;
       setAreHarperDiagnosticsActivated(true);
       setSnapshot((currentSnapshot) => updateActiveDocument(currentSnapshot, content));
     });
-  }, [activeSourcePath]);
+  }, [activeSourcePath, texyonSession]);
 
   const commitPastedImageRename = useCallback(() => {
     const pastedImageBinding = pastedImageRenameBindingRef.current;
@@ -8599,43 +8652,6 @@ ${nextLine}` : nextLine;
     }
   }, [isMobileWorkspace, isPreviewCollapsed, normalizedActiveSourcePath]);
 
-  const handlePreviewSourceJump = useCallback((sourceLink: PreviewSourceLink) => {
-    const sourceRange = sourceLink.source;
-    const sourcePath = resolvePreviewSourcePath(
-      sourceRange.path,
-      normalizedActiveSourcePath,
-      activePreviewPath,
-      activeSourceLanguageRef.current
-    );
-
-    if (!sourcePath) {
-      editorRef.current?.focusRange(sourceRange);
-      resetDocumentScrollPosition();
-      return;
-    }
-
-    if (sourcePath !== normalizedActiveSourcePath) {
-      openSourceTab(sourcePath);
-      setSelectedWorkspacePath(sourcePath);
-      setSelectedWorkspacePaths([sourcePath]);
-      setWorkspaceSelectionAnchorPath(sourcePath);
-      const targetDocument = snapshot.project.documents.find(
-        (document) => normalizeWorkspacePath(document.name) === sourcePath
-      );
-
-      if (targetDocument) {
-        setSnapshot((currentSnapshot) => setActiveDocument(currentSnapshot, targetDocument.id));
-      }
-    }
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        editorRef.current?.focusRange(sourceRange);
-        resetDocumentScrollPosition();
-      });
-    });
-  }, [activePreviewPath, normalizedActiveSourcePath, openSourceTab, snapshot.project.documents]);
-
   const handleSelectDocument = useCallback((
     documentId: string,
     options: { sourceTabMode?: "pin" | "preview" | "preserve" } = {}
@@ -8672,6 +8688,45 @@ ${nextLine}` : nextLine;
     setProjectRepository,
     snapshot.project.documents
   ]);
+
+  const handlePreviewSourceJump = useCallback((sourceLink: PreviewSourceLink) => {
+    const sourceRange = sourceLink.source;
+    const sourcePath = resolvePreviewSourcePath(
+      sourceRange.path,
+      normalizedActiveSourcePath,
+      activePreviewPath,
+      activeSourceLanguageRef.current
+    );
+
+    if (!sourcePath) {
+      editorRef.current?.focusRange(sourceRange);
+      resetDocumentScrollPosition();
+      return;
+    }
+
+    if (sourcePath !== normalizedActiveSourcePath) {
+      const targetDocument = snapshot.project.documents.find(
+        (document) => normalizeWorkspacePath(document.name) === sourcePath
+      );
+
+      if (targetDocument) {
+        handleSelectDocument(targetDocument.id, { sourceTabMode: "pin" });
+      }
+    }
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        editorRef.current?.focusRange(sourceRange);
+        resetDocumentScrollPosition();
+      });
+    });
+  }, [activePreviewPath, handleSelectDocument, normalizedActiveSourcePath, snapshot.project.documents]);
+
+  const handleTexyonSourceJump = useCallback((link: PreviewSourceLink) => {
+    if (isMobileWorkspace) setMobileWorkspaceTab("editor");
+    else setIsSourcePaneHidden(false);
+    handlePreviewSourceJump(link);
+  }, [handlePreviewSourceJump, isMobileWorkspace]);
 
   const handleActivateSourceTab = useCallback(
     (path: string) => {
@@ -11501,6 +11556,25 @@ ${nextLine}` : nextLine;
     if (mode === "output") {
       const baseName = getRenderedOutputBaseName(sourcePath);
 
+      if (texyonProject && texyonSession.current) {
+        try {
+          setSyncFeedback({ tone: "neutral", text: "Preparing Texyon PDF…" });
+          const { pdf, unsettled, tail } = await texyonSession.current.exportPdf();
+          const filename = `${getRenderedOutputBaseName(texyonProject.primary)}.pdf`;
+          downloadFile(filename, pdf, "application/pdf");
+          const log = tail.at(-1)?.log ?? "";
+          const bibliography = /No file [^\n]*\.bbl\./i.test(log);
+          const unresolved = /undefined (references|citations)|(?:reference|citation) .* undefined/i.test(log);
+          const message = bibliography ? " Add a generated .bbl file to resolve the bibliography."
+            : unsettled ? " References were still changing after five passes."
+              : unresolved ? " The document contains unresolved references." : "";
+          setSyncFeedback({ tone: "success", text: `Downloaded ${filename}.${message}` });
+        } catch (error) {
+          setSyncFeedback({ tone: "error", text: `Texyon PDF export failed. ${error instanceof Error ? error.message : String(error)}` });
+        }
+        return;
+      }
+
       if (visibleWorkspacePreview) {
         if (visibleWorkspacePreview.mimeType === "text/markdown") {
           const markdownSource =
@@ -11593,6 +11667,8 @@ ${nextLine}` : nextLine;
     normalizedActiveSourcePath,
     previewDownloadMode,
     selectedProjectRepository,
+    texyonProject,
+    texyonSession,
     visibleWorkspacePreview,
     visibleLastSuccessfulResult,
     visiblePreviewResult
@@ -12426,6 +12502,21 @@ ${nextLine}` : nextLine;
       sourcePath === activePath
         ? sourceEditorValue
         : decodeProjectTextFile(project, sourcePath);
+    if (isTexyonSelected && sourceLanguage === "latex") {
+      try {
+        const input = createTexyonProject(project, sourcePath, activePath, previewSourceDraftRef.current, diagramShadowAssets);
+        const { pdf, tail } = await texyonExportProject(input);
+        return {
+          ok: true, engine: "texyon", diagnostics: [],
+          output: { kind: "pdf", content: tail.at(-1)?.log ?? "", artifactData: pdf }
+        };
+      } catch (error) {
+        return {
+          ok: false, engine: "texyon",
+          errors: [{ severity: "error", path: sourcePath, message: error instanceof Error ? error.message : String(error) }]
+        };
+      }
+    }
     const typstCompileSource = createThemedPreviewSource(source, themeRef.current ?? theme, isPaperView);
     const compileAssets = sourceLanguage === "typst"
       ? [
@@ -12494,8 +12585,10 @@ ${nextLine}` : nextLine;
     compiler,
     diagramShadowAssets,
     isPaperView,
+    isTexyonSelected,
     prepareForLatexCompile,
     sourceEditorValue,
+    texyonExportProject,
     theme
   ]);
 
@@ -12683,6 +12776,9 @@ ${nextLine}` : nextLine;
       getIsOnline: () => isOnline,
       compileProjectFile,
       async compileActiveDocument() {
+        if (isTexyonSelected && getSourceLanguage(activeSourcePathRef.current) === "latex") {
+          return compileProjectFile();
+        }
         pendingCompileTriggerRef.current = "agent";
         await runCompile();
         return (
@@ -13742,9 +13838,19 @@ ${nextLine}` : nextLine;
     debouncedDiagnosticSourceSnapshot,
     diagnosticSourceSnapshot
   );
+  const activeExternalDiagnosticPreferences = useMemo(() => {
+    const preferences = snapshot.preferences.externalDiagnostics;
+    return isTexyonSelected && debouncedDiagnosticSourceSnapshot.language === "latex"
+      ? {
+          ...preferences,
+          localLsp: { ...preferences.localLsp, enabled: false },
+          remoteLsp: { ...preferences.remoteLsp, enabled: false }
+        }
+      : preferences;
+  }, [debouncedDiagnosticSourceSnapshot.language, isTexyonSelected, snapshot.preferences.externalDiagnostics]);
   const externalDiagnosticPreferencesSignature = useMemo(
-    () => createExternalDiagnosticPreferencesSignature(snapshot.preferences.externalDiagnostics),
-    [snapshot.preferences.externalDiagnostics]
+    () => createExternalDiagnosticPreferencesSignature(activeExternalDiagnosticPreferences),
+    [activeExternalDiagnosticPreferences]
   );
   const lintDiagnostics = useMemo(
     () =>
@@ -13765,7 +13871,7 @@ ${nextLine}` : nextLine;
     const requestPreferencesSignature = externalDiagnosticPreferencesSignature;
     setDiagnosticProviderStatuses(
       createCheckingExternalDiagnosticStatuses(
-        snapshot.preferences.externalDiagnostics,
+        activeExternalDiagnosticPreferences,
         !areHarperDiagnosticsActivated
       )
     );
@@ -13774,7 +13880,7 @@ ${nextLine}` : nextLine;
       source: requestSource.source,
       path: requestSource.path,
       language: requestSource.language,
-      preferences: snapshot.preferences.externalDiagnostics,
+      preferences: activeExternalDiagnosticPreferences,
       deferHarper: !areHarperDiagnosticsActivated,
       signal: abortController.signal,
       onStatus: (status) => {
@@ -13802,7 +13908,7 @@ ${nextLine}` : nextLine;
     areHarperDiagnosticsActivated,
     debouncedDiagnosticSourceSnapshot,
     externalDiagnosticPreferencesSignature,
-    snapshot.preferences.externalDiagnostics
+    activeExternalDiagnosticPreferences
   ]);
 
   const currentExternalDiagnostics = useMemo(() => {
@@ -13824,7 +13930,9 @@ ${nextLine}` : nextLine;
   ]);
 
   const compilerDiagnostics =
-    compileResult === null
+    isTexyonSelected && activeSourceLanguage === "latex"
+      ? texyonPreview.diagnostics
+      : compileResult === null
       ? EMPTY_COMPILE_DIAGNOSTICS
       : compileResult.ok
         ? compileResult.diagnostics
@@ -18935,7 +19043,7 @@ ${nextLine}` : nextLine;
                           <button
                             className="pane__button pane__button--compact compile-split-button__main"
                             onClick={() => handleCompile()}
-                            title={`Compile ${getLatexCompileProfile(selectedLatexCompileProfileId).label} (${compileShortcutLabel})`}
+                            title={`Compile ${isTexyonSelected ? "Texyon" : getLatexCompileProfile(selectedLatexCompileProfileId).label} (${compileShortcutLabel})`}
                             type="button"
                           >
                             Compile
@@ -18956,11 +19064,12 @@ ${nextLine}` : nextLine;
                           <div className="compile-options-menu__panel" role="menu" aria-label="Compile mode">
                             {LATEX_COMPILE_PROFILES.map((profile) => (
                               <button
-                                aria-checked={selectedLatexCompileProfileId === profile.id}
+                                aria-checked={!isTexyonSelected && selectedLatexCompileProfileId === profile.id}
                                 className="compile-options-menu__item"
                                 key={profile.id}
                                 onClick={() => {
                                   setSelectedLatexCompileProfileId(profile.id);
+                                  if (isTexyonSelected) handlePreviewModeChange("pdf");
                                   setIsCompileOptionsMenuOpen(false);
                                 }}
                                 role="menuitemradio"
@@ -18968,7 +19077,7 @@ ${nextLine}` : nextLine;
                               >
                                 <span className="compile-options-menu__item-main">
                                   <span>{profile.label}</span>
-                                  {selectedLatexCompileProfileId === profile.id ? (
+                                  {!isTexyonSelected && selectedLatexCompileProfileId === profile.id ? (
                                     <span aria-hidden="true" className="compile-options-menu__check">✓</span>
                                   ) : null}
                                 </span>
@@ -18978,6 +19087,29 @@ ${nextLine}` : nextLine;
                                 </small>
                               </button>
                             ))}
+                            <button
+                              aria-checked={isTexyonSelected}
+                              className="compile-options-menu__item"
+                              onClick={() => {
+                                clearScheduledCompile();
+                                if (compileInFlightLanguageRef.current === "latex") {
+                                  compileRequestRef.current += 1;
+                                  cancelLatexCompile("Switched to Texyon.");
+                                }
+                                releaseLatexCompilerMemory();
+                                handlePreviewModeChange("texyon");
+                                openPreviewTab(normalizedActiveSourcePath);
+                                setIsCompileOptionsMenuOpen(false);
+                              }}
+                              role="menuitemradio"
+                              type="button"
+                            >
+                              <span className="compile-options-menu__item-main">
+                                <span>Texyon (Experimental)</span>
+                                {isTexyonSelected ? <span aria-hidden="true">✓</span> : null}
+                              </span>
+                              <small>Local XeTeX live preview</small>
+                            </button>
                           </div>
                         ) : null}
                       </div>
@@ -19064,6 +19196,7 @@ ${nextLine}` : nextLine;
                 sourcePath={normalizedActiveSourcePath}
                 latexProjectFiles={vimLatexProjectFiles}
                 latexPackageNames={vimLatexPackageNames}
+                texyonCommands={texyonPreview.commands}
                 onVimLatexOpenPath={handleVimLatexOpenPath}
                 onVimLatexNavigateDiagnostic={handleVimLatexNavigateDiagnostic}
                 onImagePaste={snapshot.preferences.pastedImages.enabled ? handleSourceImagePaste : undefined}
@@ -19104,7 +19237,8 @@ ${nextLine}` : nextLine;
               {activeSettingsFileError} Defaults for this file are active until the JSON is fixed.
             </div>
           ) : null}
-          {isSourceFileEditable && visibleSourceTabPaths.includes(normalizedActiveSourcePath) && compileResult && !compileResult.ok ? (
+          {isSourceFileEditable && visibleSourceTabPaths.includes(normalizedActiveSourcePath) && compileResult && !compileResult.ok &&
+            !(isTexyonSelected && activeSourceLanguage === "latex") ? (
             <div className="source-compile-notice" role="alert">
               <span className="source-compile-notice__icon" aria-hidden="true">!</span>
               <div className="source-compile-notice__content">
@@ -19118,6 +19252,11 @@ ${nextLine}` : nextLine;
               >
                 View log
               </button>
+            </div>
+          ) : null}
+          {texyonProject && texyonPreview.error && (!showPreviewPane || (isMobileWorkspace && mobileWorkspaceTab !== "preview")) ? (
+            <div className="source-inline-status source-inline-status--error" role="alert">
+              {texyonPreview.error}
             </div>
           ) : null}
           {isTexpressoPreviewRequested && texpressoSnapshot.status === "error" && texpressoSnapshot.statusDetail ? (
@@ -19169,7 +19308,11 @@ ${nextLine}` : nextLine;
               <h2>Preview</h2>
             </div>
             <div className="pane__header-actions">
-              {visiblePreviewIsCompiling ? (
+              {texyonProject && !texyonPreview.error && texyonPreview.status !== "Texyon ready" ? (
+                <span className="pane__meta pane__meta--status">
+                  <PreviewStatusIcon kind="compiling" label={texyonPreview.status} />
+                </span>
+              ) : !texyonProject && visiblePreviewIsCompiling ? (
                 <span className="pane__meta pane__meta--status">
                   <PreviewStatusIcon kind="compiling" label={visiblePreviewCompilerStatus.label} />
                 </span>
@@ -19252,7 +19395,18 @@ ${nextLine}` : nextLine;
             onClose: handleClosePreviewTab,
             paths: visiblePreviewTabPaths
           })}
-          {isTexpressoPreviewRequested && isTexpressoProjectSupported && texpressoSnapshot.pages.length > 0 ? (
+          {texyonProject ? (
+            <TexyonPreview
+              key={texyonProject.key}
+              state={texyonPreview}
+              session={texyonSession}
+              zoom={previewZoom}
+              paperView={isPaperView}
+              scrollPersistenceKey={`texyon:${texyonProject.key}:main`}
+              forwardSearchSource={previewForwardSearchSource}
+              onSourceJump={handleTexyonSourceJump}
+            />
+          ) : isTexpressoPreviewRequested && isTexpressoProjectSupported && texpressoSnapshot.pages.length > 0 ? (
             <TexpressoPreview
               onRevisionCommitted={acknowledgeTexpressoVisibleRevision}
               paperView={isPaperView}
@@ -19339,7 +19493,18 @@ ${nextLine}` : nextLine;
                 Close
               </button>
             </div>
-            {isTexpressoPreviewRequested && isTexpressoProjectSupported && texpressoSnapshot.pages.length > 0 ? (
+            {texyonProject ? (
+              <TexyonPreview
+                key={texyonProject.key}
+                state={texyonPreview}
+                session={texyonSession}
+                zoom={previewZoom}
+                paperView={isPaperView}
+                scrollPersistenceKey={`texyon:${texyonProject.key}:popup`}
+                forwardSearchSource={previewForwardSearchSource}
+                onSourceJump={handleTexyonSourceJump}
+              />
+            ) : isTexpressoPreviewRequested && isTexpressoProjectSupported && texpressoSnapshot.pages.length > 0 ? (
               <TexpressoPreview
                 onRevisionCommitted={acknowledgeTexpressoVisibleRevision}
                 paperView={isPaperView}
@@ -19570,6 +19735,21 @@ function writeGeneratedLatexPdfFile(
     synctexBytes,
     { kind: "virtual", id: GENERATED_LATEX_SYNCTEX_SOURCE_ID }
   );
+}
+
+function resolveTexyonTargetPath(
+  previewPath: string | null,
+  pdfSourcePath: string | null,
+  activeSourcePath: string,
+  project: TyprProjectRepository | null
+): string | null {
+  if (!previewPath) return isLatexMainSourceFile(activeSourcePath) ? activeSourcePath : null;
+  if (isLatexMainSourceFile(previewPath)) return previewPath;
+  const entry = project?.filesystem.entries[previewPath];
+  if (!entry || (entry.kind === "file" && entry.source.id === GENERATED_LATEX_PDF_SOURCE_ID)) {
+    return pdfSourcePath;
+  }
+  return null;
 }
 
 function resolveLatexSourcePathForPdfPreview(

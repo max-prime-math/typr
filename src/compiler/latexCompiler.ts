@@ -222,6 +222,25 @@ export function collectLatexFiles(
   source: string,
   assets: CompileAssetFile[]
 ): FileInput[] {
+  const filesByPath = getLatexProjectFileContents(project, mainFilePath, source, assets);
+  const allFiles = [...filesByPath.entries()].map(([path, content]) => ({ path, content }));
+  const activeContent = filesByPath.get(mainFilePath);
+  const rootFile = typeof activeContent === "string" && !isStandaloneLatexDocument(activeContent)
+    ? findLatexRootFile(allFiles, mainFilePath)
+    : null;
+
+  return collectLatexDependencyClosure(
+    filesByPath,
+    rootFile ? [mainFilePath, rootFile.path] : [mainFilePath]
+  );
+}
+
+export function getLatexProjectFileContents(
+  project: TyprProjectRepository,
+  activeFilePath: string,
+  source: string,
+  assets: CompileAssetFile[]
+): Map<string, string | Uint8Array> {
   const filesByPath = new Map<string, string | Uint8Array>();
 
   for (const file of listProjectFiles(project)) {
@@ -241,7 +260,7 @@ export function collectLatexFiles(
     filesByPath.set(path, file.content);
   }
 
-  filesByPath.set(mainFilePath, source);
+  filesByPath.set(activeFilePath, source);
 
   for (const asset of assets) {
     const path = normalizeCompilerPath(asset.path);
@@ -251,16 +270,7 @@ export function collectLatexFiles(
     }
   }
 
-  const allFiles = [...filesByPath.entries()].map(([path, content]) => ({ path, content }));
-  const activeContent = filesByPath.get(mainFilePath);
-  const rootFile = typeof activeContent === "string" && !isStandaloneLatexDocument(activeContent)
-    ? findLatexRootFile(allFiles, mainFilePath)
-    : null;
-
-  return collectLatexDependencyClosure(
-    filesByPath,
-    rootFile ? [mainFilePath, rootFile.path] : [mainFilePath]
-  );
+  return filesByPath;
 }
 
 interface LatexProjectReference {

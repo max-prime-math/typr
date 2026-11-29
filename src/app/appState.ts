@@ -27,7 +27,7 @@ import {
 import { DEFAULT_KEYBINDINGS, normalizeKeybindings, type KeybindingMap } from "./keybindings";
 
 export type ThemePreference = string;
-export type PreviewModePreference = "pdf" | "texpresso";
+export type PreviewModePreference = "pdf" | "texpresso" | "texyon";
 export type MobileKeyboardLanguage = "typst" | "latex" | "markdown";
 
 export interface MobileKeyboardPreferences {
@@ -532,8 +532,8 @@ export function normalizeSnapshot(snapshot: AppSnapshot): AppSnapshot {
           ? (snapshot.preferences as Partial<AppPreferences>).compileOnSave!
           : true,
       previewMode:
-        (snapshot.preferences as Partial<AppPreferences>).previewMode === "texpresso"
-          ? "texpresso"
+        snapshot.preferences.previewMode === "texpresso" || snapshot.preferences.previewMode === "texyon"
+          ? snapshot.preferences.previewMode
           : "pdf",
       continuousPdfScroll:
         storedSnapshotVersion < 10

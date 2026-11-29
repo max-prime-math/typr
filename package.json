@@ -50,6 +50,7 @@
     "@myriaddreamin/typst-ts-web-compiler": "0.7.0-rc2",
     "@myriaddreamin/typst.ts": "^0.7.0-rc2",
     "@replit/codemirror-vim": "^6.3.0",
+    "@texyon/wasm": "0.2.1",
     "codemirror-lang-latex": "^0.4.1",
     "fflate": "^0.8.3",
     "harper.js": "^2.4.0",

@@ -1,0 +1,130 @@
+Texyon 0.2.1 support pack package inventory
+
+Pack files were matched by name and SHA-256 to the upstream .ttb index.
+License labels are from the TeX Live catalogue. A dash denotes a missing
+catalogue label. License headers and the original package terms apply.
+
+TeX Live package | catalogue terms | file count
+00texlive.image | — | 2
+amscls | lppl1.3c | 1
+amsfonts | ofl | 43
+amsmath | lppl1.3c | 5
+atbegshi | lppl1.3 | 1
+atveryend | lppl1.3c | 1
+babel | lppl1.3 | 2
+bigintcalc | lppl1.3 | 1
+bitset | lppl1.3 | 1
+booktabs | lppl1.3c | 1
+caption | lppl1.3 | 2
+cm | knuth | 30
+dehyph-exptl | mit lppl1.3 | 4
+dvipdfmx | gpl | 1
+enumitem | mit | 1
+etoolbox | lppl1.3c | 1
+firstaid | lppl1.3c | 1
+geometry | lppl1.3c | 1
+gettitlestring | lppl1.3 | 1
+glyphlist | — | 3
+graphics-cfg | pd | 2
+graphics-def | lppl1.3c | 1
+hycolor | lppl1.3 | 1
+hyperref | lppl1.3 | 4
+hyphen-afrikaans | — | 3
+hyphen-albanian | — | 3
+hyphen-ancientgreek | — | 3
+hyphen-arabic | — | 1
+hyphen-armenian | — | 2
+hyphen-base | — | 4
+hyphen-basque | other-free | 2
+hyphen-belarusian | — | 3
+hyphen-bulgarian | — | 2
+hyphen-catalan | — | 2
+hyphen-chinese | — | 2
+hyphen-churchslavonic | — | 2
+hyphen-coptic | — | 2
+hyphen-croatian | lppl1.3 | 2
+hyphen-czech | — | 2
+hyphen-danish | lppl1.3 | 2
+hyphen-dutch | lppl1 | 2
+hyphen-english | — | 4
+hyphen-esperanto | — | 2
+hyphen-estonian | — | 2
+hyphen-ethiopic | — | 2
+hyphen-farsi | — | 1
+hyphen-finnish | pd | 4
+hyphen-french | — | 3
+hyphen-friulan | — | 3
+hyphen-galician | — | 2
+hyphen-georgian | — | 2
+hyphen-german | — | 6
+hyphen-greek | other-free | 4
+hyphen-hebrew | — | 1
+hyphen-hungarian | gpl | 2
+hyphen-icelandic | lppl1.2 | 2
+hyphen-indic | — | 24
+hyphen-indonesian | — | 2
+hyphen-interlingua | — | 2
+hyphen-irish | — | 2
+hyphen-italian | lgpl | 3
+hyphen-kazakh | — | 2
+hyphen-kurmanji | — | 2
+hyphen-latin | lppl1 | 6
+hyphen-latvian | — | 2
+hyphen-lithuanian | — | 2
+hyphen-macedonian | — | 2
+hyphen-mongolian | — | 4
+hyphen-norwegian | — | 5
+hyphen-occitan | — | 3
+hyphen-piedmontese | — | 3
+hyphen-polish | knuth | 2
+hyphen-portuguese | — | 2
+hyphen-romanian | — | 2
+hyphen-romansh | — | 2
+hyphen-russian | — | 2
+hyphen-sanskrit | — | 2
+hyphen-serbian | gpl | 4
+hyphen-slovak | — | 2
+hyphen-slovenian | — | 2
+hyphen-spanish | mit | 2
+hyphen-swedish | — | 2
+hyphen-thai | — | 2
+hyphen-turkish | other-free | 2
+hyphen-turkmen | — | 2
+hyphen-ukrainian | — | 3
+hyphen-uppersorbian | — | 2
+hyphen-vietnamese | — | 1
+hyphen-welsh | — | 2
+iftex | lppl1.3c | 2
+infwarerr | lppl1.3 | 1
+intcalc | lppl1.3 | 1
+knuth-lib | knuth | 1
+kvdefinekeys | lppl1.3c | 1
+kvoptions | lppl1.3 | 1
+kvsetkeys | lppl1.3 | 1
+l3kernel | lppl1.3c | 2
+latex | lppl1.3c | 39
+latex-base-dev | lppl1.3c | 1
+latex-fonts | lppl1.2 | 4
+latex-graphics-dev | lppl1.3c | 5
+listings | lppl1.3c | 4
+lm | gfl | 61
+ltxcmds | lppl1.3c | 1
+pdfescape | lppl1.3 | 1
+pdftexcmds | lppl1.3c | 1
+pgf | lppl1.3c gpl2 fdl | 68
+refcount | lppl1.3 | 1
+rerunfilecheck | lppl1.3c | 1
+stringenc | lppl1.3 | 1
+tex-ini-files | pd | 1
+Texyon tectonic-format-latex.tex | MIT | 1
+tools | lppl1.3c | 1
+l3backend | lppl1.3c | 1
+nameref (hyperref in 2026 bundle) | lppl1.3 | 1
+unicode-data | lppl1.3c other-free | 6
+uniquecounter | lppl1.3 | 1
+url | lppl | 1
+xcolor | lppl1.3c | 1
+xetex | x11 | 1
+zapfding | gpl | 1
+
+Generated latex.fmt and manifest.json are also included in the pack.
