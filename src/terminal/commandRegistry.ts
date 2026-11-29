@@ -37,7 +37,7 @@ export function createTerminalCommands(options: {
     defineCommand("less", async (args, ctx) => {
       if (args.length === 0) {
         return {
-          stdout: ctx.stdin,
+          stdout: String(ctx.stdin),
           stderr: "",
           exitCode: 0
         };

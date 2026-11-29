@@ -106,6 +106,12 @@ describe("BrowserBackend", () => {
     expect(result.stdout).toContain("typst");
   });
 
+  it("preserves piped Unicode text through less", async () => {
+    const backend = createBrowserBackend(createRuntime(createDefaultSnapshot()));
+    const result = await backend.execute("printf 'café\\n' | less");
+    expect(result.stdout).toBe("café\n");
+  });
+
   it("delegates git commands to the runtime bridge", async () => {
     const backend = createBrowserBackend(createRuntime(createDefaultSnapshot()));
     const result = await backend.execute("git push");
