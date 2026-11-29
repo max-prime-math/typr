@@ -15,7 +15,8 @@ installed beside the generated browser assets by `npm run tikz-editor:assets`.
 Typr uses the browser build of [Tylax](https://github.com/scipenai/tylax) for
 experimental TikZ-to-CeTZ conversion. Tylax is distributed under the Apache
 License 2.0. The exact license text and checksum-pinned browser assets are
-installed by `npm run tylax:assets`.
+kept in [vendor/tylax](vendor/tylax) and installed by `npm run tylax:assets`. The
+vendored files match the original hashes from the upstream browser distribution.
 
 - Tylax v0.3.7, copyright its contributors
 
