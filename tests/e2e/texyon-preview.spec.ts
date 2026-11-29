@@ -8,15 +8,18 @@ async function replaceSource(page: Page, source: string) {
 }
 
 const root = String.raw`\documentclass{article}
-\usepackage{amsmath}
+\usepackage{amsmath,subfiles}
 \newcommand{\typrtestmacro}{Hello}
 \begin{document}
-\input{chapter}
+\subfile{3.0.chapter}
 \newpage Second page.
 \newpage See equation \ref{eq:test}.
 \end{document}`;
-const chapter = String.raw`Initial chapter.
-\begin{equation}\label{eq:test} a=b \end{equation}`;
+const chapter = String.raw`\documentclass[main.tex]{subfiles}
+\begin{document}
+Initial chapter.
+\begin{equation}\label{eq:test} a=b \end{equation}
+\end{document}`;
 const assets = /\/assets\/texyon(?:_wasm-[^/]+\.wasm|-pack\.tar-[^/]+\.gz)$/;
 
 test("Texyon updates project pages and exports from an offline PWA reload", async ({ context, page }) => {
@@ -35,7 +38,7 @@ test("Texyon updates project pages and exports from an offline PWA reload", asyn
 
   await page.locator('input[type="file"][multiple]').setInputFiles([
     { name: "main.tex", mimeType: "text/x-tex", buffer: Buffer.from(root) },
-    { name: "chapter.tex", mimeType: "text/x-tex", buffer: Buffer.from(chapter) }
+    { name: "3.0.chapter.tex", mimeType: "text/x-tex", buffer: Buffer.from(chapter) }
   ]);
   await page.getByRole("treeitem", { name: /main\.tex/ }).dblclick();
   await page.getByRole("button", { name: "Choose compile mode" }).click();
@@ -75,7 +78,7 @@ test("Texyon updates project pages and exports from an offline PWA reload", asyn
   await images.first().dblclick({ position });
   await expect(editedLine).toBeVisible();
   const edited = await images.nth(0).getAttribute("src");
-  await replaceSource(page, chapter + "\n\\commandThatDoesNotExist");
+  await replaceSource(page, chapter.replace("\\end{document}", "\\commandThatDoesNotExist\n\\end{document}"));
   await expect(viewer.getByRole("alert")).toContainText(/undefined control sequence/i);
   await expect(images.nth(0)).toHaveAttribute("src", edited!);
   await replaceSource(page, chapter.replace("Initial", "Offline chapter"));
@@ -155,4 +158,42 @@ test("Texyon uses the shared mobile pinch zoom", async ({ page }) => {
   });
   await expect.poll(async () => (await image.boundingBox())?.width ?? 0).toBeGreaterThan(initialWidth * 1.4);
   await expect(image).toHaveAttribute("src", source!);
+});
+
+test("Texyon previews an exam with tasks and a project image", async ({ page }) => {
+  test.skip(test.info().project.name.includes("mobile"), "Desktop preview interactions");
+  await page.goto("/");
+  await page.locator('input[type="file"][multiple]').setInputFiles([
+    {
+      name: "review.tex",
+      mimeType: "text/x-tex",
+      buffer: Buffer.from(String.raw`\documentclass{exam}
+\usepackage{graphicx,tasks}
+\begin{document}
+\begin{questions}
+\question Review the diagram.
+\includegraphics[width=0.5in]{diagram.png}
+\begin{tasks}(2)
+\task Evaluate.
+\task Explain.
+\end{tasks}
+\end{questions}
+\end{document}`)
+    },
+    {
+      name: "diagram.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEUlEQVR4nGNQWPAfjhiI4wAAyMIb8a+293cAAAAASUVORK5CYII=",
+        "base64"
+      )
+    }
+  ]);
+  await page.getByRole("treeitem", { name: "review.tex", exact: true }).dblclick();
+  await page.getByRole("button", { name: "Choose compile mode" }).click();
+  await page.getByRole("menuitemradio", { name: /Texyon \(Experimental\)/ }).click();
+  const rendered = page.locator("[data-texyon-page] img").first();
+  await expect(rendered).toBeVisible();
+  const svg = await rendered.evaluate(async (image: HTMLImageElement) => (await fetch(image.src)).text());
+  expect(svg).toContain("<image");
 });

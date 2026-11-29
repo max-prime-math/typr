@@ -47,3 +47,29 @@ Knuth's Computer Modern metrics and TeX files, PGF/TikZ, Unicode data,
 Adobe glyph lists, and language-specific hyphenation patterns. Use the
 [pack inventory](support-pack-inventory.txt) to locate each package in the
 TeX Live archive for its source, copyright, and terms.
+
+
+## Supplemental packages from Typr
+
+Typr supplies unmodified [subfiles 2.2](https://ctan.org/pkg/subfiles) by
+Federico Garcia and Gernot Salzer under the [LPPL](LPPL-1.3c.txt). The
+`.cls` and `.sty` were generated with DocStrip from the
+[CTAN distribution](https://mirrors.ctan.org/macros/latex/contrib/subfiles.zip).
+The original `.dtx` and `.ins` are in Typr's
+`vendor/texyon-packages/` directory. The [import 6.2 package](https://ctan.org/pkg/import)
+by Donald Arseneau is in the public domain.
+
+
+Typr also supplies [exam 2.704](https://ctan.org/pkg/exam) by Philip S.
+Hirschhorn and [ifthen](https://ctan.org/pkg/ifthen) from the LaTeX Project.
+Both use the [LPPL](LPPL-1.3c.txt). The exam sources include `examdoc.tex`;
+the source of `ifthen.sty` is `ifthen.dtx` in the LaTeX base distribution.
+
+Typr supplies [tasks 1.4a](https://ctan.org/pkg/tasks) by Clemens Niederberger.
+The full work is in the [CTAN archive](https://mirrors.ctan.org/macros/latex/contrib/tasks.zip).
+Its `xparse` and `xtemplate` dependencies come from the LaTeX Project's
+[LaTeX3 packages](https://ctan.org/pkg/l3packages), with the `expl3` loader
+from the [LaTeX3 kernel](https://ctan.org/pkg/l3kernel). These files and
+`ifthen.sty` match the versions in Texyon's TeX Live 2026 bundle. The
+TeX Live source archive above contains the complete upstream bases for
+these files. They are distributed under the [LPPL](LPPL-1.3c.txt).

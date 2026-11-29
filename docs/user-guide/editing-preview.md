@@ -46,8 +46,13 @@ commands from the compiled document.
 
 Select Texyon once while online to install its engine and support pack. Typr
 caches both for offline use. The support pack includes common LaTeX classes,
-AMS math packages, Latin Modern fonts, and basic TikZ. To use additional
-packages, upload the required `.sty`, `.cls`, font, and other files into the
+AMS math packages, Latin Modern fonts, and basic TikZ. Texyon also
+includes the `exam` class and the `subfiles`, `import`, and `tasks` packages.
+For a nested chapter with `\documentclass[../main.tex]{subfiles}`, Texyon
+previews the declared main
+document and keeps the chapter editable. Dotted chapter filenames also
+work in `\subfile{…}` references that omit `.tex`. Standalone documents can
+use images relative to their own directory. To use additional packages, upload the required `.sty`, `.cls`, font, and other files into the
 project. Use filenames for custom fonts. Texyon can read an existing `.bbl`
 file, and its browser export supports LaTeX's auxiliary-file passes. Generate
 a `.bbl` with your bibliography tool before adding it to the project.

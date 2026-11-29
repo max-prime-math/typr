@@ -25,8 +25,10 @@ export const EMPTY_TEXYON_PREVIEW: TexyonPreviewState = {
   pages: [], commands: [], diagnostics: [], revision: 0, status: "Starting Texyon…"
 };
 
-type Engine = Pick<TexyonEngine, "compile" | "continueTail" | "exportPdf" | "commands" |
-  "forwardSearch" | "backwardSearch" | "close">;
+type Engine = Pick<TexyonEngine, "continueTail" | "exportPdf" | "commands" |
+  "forwardSearch" | "backwardSearch" | "close"> & {
+  compile(files: ProjectFiles, viewport: Viewport): Promise<CompileResult>;
+};
 type EngineFactory = (options: EngineOptions) => Promise<Engine>;
 type Viewport = [number, number];
 interface Revision {
@@ -36,10 +38,21 @@ interface Revision {
 }
 
 async function startEngine(options: EngineOptions): Promise<Engine> {
-  const { TexyonEngine } = await import("@texyon/wasm");
-  // The package's three sibling assets are bundled by Vite. Omitting bundleUrl
-  // disables all on-demand network dependency lookups inside the worker.
-  return TexyonEngine.create(options);
+  const [{ TexyonEngine }, { withTexyonSupplementalPackages }] = await Promise.all([
+    import("@texyon/wasm"),
+    import("./texyonSupplementalPackages")
+  ]);
+  // Omitting bundleUrl disables on-demand network lookups in the worker.
+  const engine = await TexyonEngine.create(options);
+  return {
+    compile: (files, viewport) => engine.compile(withTexyonSupplementalPackages(files), viewport),
+    continueTail: () => engine.continueTail(),
+    exportPdf: (onStep) => engine.exportPdf(onStep),
+    commands: () => engine.commands(),
+    forwardSearch: (path, line) => engine.forwardSearch(path, line),
+    backwardSearch: (page, x, y) => engine.backwardSearch(page, x, y),
+    close: () => engine.close()
+  };
 }
 
 export function texyonMetricsEnabled(): boolean {
