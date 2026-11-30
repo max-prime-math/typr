@@ -160,18 +160,20 @@ test("Texyon uses the shared mobile pinch zoom", async ({ page }) => {
   await expect(image).toHaveAttribute("src", source!);
 });
 
-test("Texyon previews an exam with tasks and a project image", async ({ page }) => {
+test("Texyon previews an exam with class options, math packages, and a project image", async ({ page }) => {
   test.skip(test.info().project.name.includes("mobile"), "Desktop preview interactions");
   await page.goto("/");
   await page.locator('input[type="file"][multiple]').setInputFiles([
     {
       name: "review.tex",
       mimeType: "text/x-tex",
-      buffer: Buffer.from(String.raw`\documentclass{exam}
-\usepackage{graphicx,tasks}
+      buffer: Buffer.from(String.raw`\documentclass[fleqn,leqno]{exam}
+\usepackage{graphicx,mathtools,tabularx,tasks}
 \begin{document}
 \begin{questions}
 \question Review the diagram.
+\[ f(x) \coloneqq x^2. \]
+\begin{tabularx}{\linewidth}{Xr} Result & 2 \\ \end{tabularx}
 \includegraphics[width=0.5in]{diagram.png}
 \begin{tasks}(2)
 \task Evaluate.

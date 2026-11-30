@@ -47,7 +47,9 @@ commands from the compiled document.
 Select Texyon once while online to install its engine and support pack. Typr
 caches both for offline use. The support pack includes common LaTeX classes,
 AMS math packages, Latin Modern fonts, and basic TikZ. Texyon also
-includes the `exam` class and the `subfiles`, `import`, and `tasks` packages.
+includes standard class options such as `fleqn` and `leqno`, common tools
+such as `array` and `tabularx`, and packages for mathematics and assessments
+such as `mathtools`, `exam`, `subfiles`, and `tasks`.
 For a nested chapter with `\documentclass[../main.tex]{subfiles}`, Texyon
 previews the declared main
 document and keeps the chapter editable. Dotted chapter filenames also

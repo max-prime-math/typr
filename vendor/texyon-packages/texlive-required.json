@@ -1,0 +1,261 @@
+{
+  "bundleDigest": "09b7ed377a439be5d08cca82cbd0df0083635e9e2206d8ad9ba51fd1de20b5c5",
+  "files": {
+    "afterpage.sty": {
+      "path": "tex/latex/tools/afterpage.sty",
+      "sha256": "26ee9ca6c1d9634c60b2c544bb6f501eafcb3f3190afaba65832288adee2889f"
+    },
+    "alltt.sty": {
+      "path": "tex/latex/base/alltt.sty",
+      "sha256": "47e837bf2390bdfd412c29e7c406aae49d94d736bb64daab5a48862e933adf17"
+    },
+    "amsart.cls": {
+      "path": "tex/latex/amscls/amsart.cls",
+      "sha256": "c8bf939ae935d62d4ced49e4e8f9f4f5ff3dd4a4bc8e0abd4991f5737caee4f7"
+    },
+    "amsbook.cls": {
+      "path": "tex/latex/amscls/amsbook.cls",
+      "sha256": "fcde288ea3a8a6a6bd55616c9aa59f3b4d5f6d3948ea53e1d79090d766156c49"
+    },
+    "amscd.sty": {
+      "path": "tex/latex/amsmath/amscd.sty",
+      "sha256": "d1888b1f2486ed5ba16d5bf80be31a0bcc19d0b44e107b0952df41675b264da8"
+    },
+    "amsproc.cls": {
+      "path": "tex/latex/amscls/amsproc.cls",
+      "sha256": "51968c41030a0e9bdb4708463e5147cdfad68ca17c6984d22e0e9d7013b9c1e3"
+    },
+    "amsxtra.sty": {
+      "path": "tex/latex/amsmath/amsxtra.sty",
+      "sha256": "85297394d60ac331d8b5eeb090e96b2d10b20fe5ed2f9605d37eb20d52aec496"
+    },
+    "array.sty": {
+      "path": "tex/latex/tools/array.sty",
+      "sha256": "537013de60c6606caecfc2eee9b81cd95f093ebb0f99b43277775073f00d9160"
+    },
+    "bk11.clo": {
+      "path": "tex/latex/base/bk11.clo",
+      "sha256": "706534e3c826ab5de2cf96d38954d7466759050660236e31417e55e11d7138e7"
+    },
+    "bk12.clo": {
+      "path": "tex/latex/base/bk12.clo",
+      "sha256": "0e1417d6ab93db8d04060f41817420f4c91ff21619a4b603faa897dc51296803"
+    },
+    "bm.sty": {
+      "path": "tex/latex/tools/bm.sty",
+      "sha256": "3de6ecf290620b0aedd870efc17410cd3b92f35b8988cf0316d81babfa625c04"
+    },
+    "calc.sty": {
+      "path": "tex/latex/tools/calc.sty",
+      "sha256": "662f4630feb4206cfd75524b46875f58bc247d1e7df6d242424fb3977b70a5ea"
+    },
+    "color.sty": {
+      "path": "tex/latex/graphics/color.sty",
+      "sha256": "96ce1dd3c3b57440c5a040f3ee31b2741d29fed7cd1c388b49cf5a5c668abb4a"
+    },
+    "dcolumn.sty": {
+      "path": "tex/latex/tools/dcolumn.sty",
+      "sha256": "c0683ee5a204ba30cffe0ab595a002d591950cc4570bef3e686901b7c355b2d6"
+    },
+    "delarray.sty": {
+      "path": "tex/latex/tools/delarray.sty",
+      "sha256": "abd2083c91e7e4d824400f5cc542efb1427ab8955c1561af9b52131cbdc5b3a1"
+    },
+    "dvipsnam.def": {
+      "path": "tex/latex/graphics/dvipsnam.def",
+      "sha256": "88f0ac937028e3026ab7ea058904765fc7d2a98f09f10fdd94d1dae26cc5235f"
+    },
+    "empheq.sty": {
+      "path": "tex/latex/mathtools/empheq.sty",
+      "sha256": "8b7056e5bae6c99b4f2d29e29b4e9e2ad24642a1544819e162231549c785e61f"
+    },
+    "enumerate.sty": {
+      "path": "tex/latex/tools/enumerate.sty",
+      "sha256": "23d92a824388d63a10e2e3fb6ac1279143f57bc9431c357ef478cb58952b7454"
+    },
+    "epsfig.sty": {
+      "path": "tex/latex/graphics/epsfig.sty",
+      "sha256": "dc5154eb1305b763459ccd36b470db0a0fe2faa977646a2bf03095fe0a4e4fa9"
+    },
+    "exscale.sty": {
+      "path": "tex/latex/base/exscale.sty",
+      "sha256": "aa2fc80b9a74c8f32aa1638eda43c3efecb3f39bf2a01cd6a6c3bc1ebbe61681"
+    },
+    "fix-cm.sty": {
+      "path": "tex/latex/base/fix-cm.sty",
+      "sha256": "949e8687cc220e1ca35fe50f9acbe5c6a6d1661b186ce2ca147ab668d34f3662"
+    },
+    "flafter.sty": {
+      "path": "tex/latex/base/flafter.sty",
+      "sha256": "41f36f4b28221e267ffe537bbd386f2caace1ba5cbcd8a42c3550f2cb8b48d8e"
+    },
+    "fleqn.clo": {
+      "path": "tex/latex/base/fleqn.clo",
+      "sha256": "1195877a7fba2773da3d3a3e738f941c69b8a47964d61e451c606c4134fcd654"
+    },
+    "fleqn.sty": {
+      "path": "tex/latex/base/fleqn.sty",
+      "sha256": "16c4ad65cbb2f968297029923508c32811b407fd9d8bde862ac57551d5adc350"
+    },
+    "ftnright.sty": {
+      "path": "tex/latex/tools/ftnright.sty",
+      "sha256": "ff7f075271db722530db6c1264fce2fc3d81458b01f55643cf2f0932ba4ffdc5"
+    },
+    "hhline.sty": {
+      "path": "tex/latex/tools/hhline.sty",
+      "sha256": "611ef442fe502194bdaec28a2a2d6b1211f3ea48ee36b5402d31d8b246a7282f"
+    },
+    "indentfirst.sty": {
+      "path": "tex/latex/tools/indentfirst.sty",
+      "sha256": "788582c6f499b7aa710c964d9782f491a4ddc2bd3ed5b7494a6d15b446b04e30"
+    },
+    "inputenc.sty": {
+      "path": "tex/latex/base/inputenc.sty",
+      "sha256": "0412ab9eb3d7c9dddfa53b9b6ad7e2e75bc9bd00833b36b1455bbf8e4f273ab1"
+    },
+    "latexsym.sty": {
+      "path": "tex/latex/base/latexsym.sty",
+      "sha256": "8ea53855692048df939608c0f0d8f723eda51b72963704bd6e7d1aa9449424b3"
+    },
+    "layout.sty": {
+      "path": "tex/latex/tools/layout.sty",
+      "sha256": "f2b90d09eeb8fdcccaff5de8bbe206ccb9740377f0ed8fda145b36a6f9868f49"
+    },
+    "leqno.clo": {
+      "path": "tex/latex/base/leqno.clo",
+      "sha256": "c73c8da79a2fc4f7cedea50baf23ab8e4ef4a0502ed711492a9a345a8ad83a53"
+    },
+    "leqno.sty": {
+      "path": "tex/latex/base/leqno.sty",
+      "sha256": "fdb63b2d83e4622e21e63cece811674d303d3e940ad06e391a5315fc755b6dce"
+    },
+    "letter.cls": {
+      "path": "tex/latex/base/letter.cls",
+      "sha256": "3986cac0a5b5264c8fe12e826cebce4d93fdd425dd2ac5faed6e077d7cf1bf49"
+    },
+    "longtable.sty": {
+      "path": "tex/latex/tools/longtable.sty",
+      "sha256": "aa616239c15b0d4ce13f35287cfe5309d2d53caac4f3a52fbb7a06e37f16594a"
+    },
+    "lscape.sty": {
+      "path": "tex/latex/graphics/lscape.sty",
+      "sha256": "c73611f56e2b515faa325b22d3675224ad0810b7693317e40f3891d78e795e6f"
+    },
+    "makeidx.sty": {
+      "path": "tex/latex/base/makeidx.sty",
+      "sha256": "0755cae2570e8c85ad5d7f838c31ccecaffbd51c82417fe86e7fbefd46ede8ed"
+    },
+    "mathtools.sty": {
+      "path": "tex/latex/mathtools/mathtools.sty",
+      "sha256": "2bbf89aeea9b1750bffe4e4dcac0098d6ad1246e65a9852e10818b0b2ac5593d"
+    },
+    "mhsetup.sty": {
+      "path": "tex/latex/mathtools/mhsetup.sty",
+      "sha256": "c3ae1e23f43029fbfc271e3b1440a692e1cd924d1810430b99e4f2aa5b9ccf09"
+    },
+    "minimal.cls": {
+      "path": "tex/latex/base/minimal.cls",
+      "sha256": "346e46a861b7d942838a7150dae714bfd696d95087fac7916b57fccdaf188076"
+    },
+    "rawfonts.sty": {
+      "path": "tex/latex/tools/rawfonts.sty",
+      "sha256": "3879de5927bbfbba53406a74b6f9f4d894421f880f0bde5c5d0c6c05ab61ddd7"
+    },
+    "rotating.sty": {
+      "path": "tex/latex/graphics/rotating.sty",
+      "sha256": "c7f1a882d3c587ffdc09aa9ec08d36e73552cf02a8502352bf0cc699848431ce"
+    },
+    "shellesc.sty": {
+      "path": "tex/latex/tools/shellesc.sty",
+      "sha256": "57f0b1acae252a0a7cd2a6056435e14cf951fbd5ea91e20f1377ba0b641d4bdb"
+    },
+    "shortvrb.sty": {
+      "path": "tex/latex/base/shortvrb.sty",
+      "sha256": "e1ba21394f1d76da47eafd8803e8562986e2bd0158c554c2af0841969364d11d"
+    },
+    "showkeys.sty": {
+      "path": "tex/latex/tools/showkeys.sty",
+      "sha256": "f1af208f859b1c57ffd4a44a8a11e4f5562325eae29c10f696483012faaf2063"
+    },
+    "somedefs.sty": {
+      "path": "tex/latex/tools/somedefs.sty",
+      "sha256": "3efb10235634f2445c65e17539a91f6d972e963776c35b51f8c4841c08b7ed42"
+    },
+    "svgnam.def": {
+      "path": "tex/latex/xcolor/svgnam.def",
+      "sha256": "6aae21b5521f9b8f832fcf6e7e6fe011080d1edb06302963756358d2930fc8a7"
+    },
+    "tabularx.sty": {
+      "path": "tex/latex/tools/tabularx.sty",
+      "sha256": "c90c0340ee1ad578be7adcebf7d15f5d435349bb66a2349f0151aad0b4f45e64"
+    },
+    "textcomp.sty": {
+      "path": "tex/latex/base/textcomp.sty",
+      "sha256": "b878faa3021fa7db900a465258779c8a124936d62417d5b2eb4c3dde08fbf891"
+    },
+    "thb.sty": {
+      "path": "tex/latex/tools/thb.sty",
+      "sha256": "58f4f725434066a7c08a563b6198b45904c4173afeb34c85eec9b4983f3ca81d"
+    },
+    "thc.sty": {
+      "path": "tex/latex/tools/thc.sty",
+      "sha256": "22c2907ea5618ec3e272c2a86b475d05dfb5c8730529b500cbb9a15828d943c0"
+    },
+    "thcb.sty": {
+      "path": "tex/latex/tools/thcb.sty",
+      "sha256": "d7b8aa47e7f73ec05e257adc9a34eb0699e2dab7c2045ab6cede684e1a617cf3"
+    },
+    "theorem.sty": {
+      "path": "tex/latex/tools/theorem.sty",
+      "sha256": "3466aaa3b4fbb63f7c8883eb8cc5465e98b83436e541591e5ba25ff1b79c38e9"
+    },
+    "thm.sty": {
+      "path": "tex/latex/tools/thm.sty",
+      "sha256": "8ee8bcb032638c9e8cc743c446636756f65a9de97151c1857952241fd63cc82e"
+    },
+    "thmb.sty": {
+      "path": "tex/latex/tools/thmb.sty",
+      "sha256": "e1d1205651633319b6c586489d30593bef81810dc98206f740ac8db63e08a0f8"
+    },
+    "thp.sty": {
+      "path": "tex/latex/tools/thp.sty",
+      "sha256": "7eb11d4ce5ed932040379fc40799bc0c9e888e88f0b80c9c068ebd22f5318a6e"
+    },
+    "trace.sty": {
+      "path": "tex/latex/tools/trace.sty",
+      "sha256": "0ba4ff5b59dc563eb83e67e7c380a97a6344c79b38038a921fd65c824212594c"
+    },
+    "tracefnt.sty": {
+      "path": "tex/latex/base/tracefnt.sty",
+      "sha256": "38d3c12c85bce126d16419cbcd7bfb75de23d721d1bd208ab6d8fd32ff0f4dd7"
+    },
+    "upref.sty": {
+      "path": "tex/latex/amscls/upref.sty",
+      "sha256": "e9befea9363cc9d7ebc2b535441cd3ff17a35f0fea841a3d879a8550fec6102c"
+    },
+    "utf8.def": {
+      "path": "tex/latex/base/utf8.def",
+      "sha256": "391ea8a922cedd4aab7f7843b0156e56192c9030ba93359679ea0d6de53b43c2"
+    },
+    "varioref.sty": {
+      "path": "tex/latex/tools/varioref.sty",
+      "sha256": "07aa414ba0efe1ce39b6866d0a93b41ca7d47f164bf5fad9683843eb9f4744d4"
+    },
+    "verbatim.sty": {
+      "path": "tex/latex/tools/verbatim.sty",
+      "sha256": "5a904643e261afdd75806c867f1f47dbf3ab552acaaff76a725ce45cb4f283d0"
+    },
+    "x11nam.def": {
+      "path": "tex/latex/xcolor/x11nam.def",
+      "sha256": "9cba59e1f79d23a129bec6940a72b3a268ac2c0aeabf1bc77d5969dd7bef4b01"
+    },
+    "xr.sty": {
+      "path": "tex/latex/tools/xr.sty",
+      "sha256": "c4fdf6ddfa2ed3eac5b4e5f9e9e2500be56ed11385df1c3ceed29b0d976de08f"
+    },
+    "xspace.sty": {
+      "path": "tex/latex/tools/xspace.sty",
+      "sha256": "bfc949a20455e2c74b3179e795cdcaf4573d155e21e7733fb26ba46199bd412a"
+    }
+  }
+}

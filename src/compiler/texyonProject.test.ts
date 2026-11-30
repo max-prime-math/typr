@@ -6,6 +6,20 @@ import {
 } from "../project/projectState";
 import { createTexyonProject } from "./texyonProject";
 import { withTexyonSupplementalPackages } from "./texyonSupplementalPackages";
+import requiredPackages from "../../vendor/texyon-packages/texlive-required.json";
+
+function packageText(file: string | Uint8Array): string {
+  return typeof file === "string" ? file : new TextDecoder().decode(file);
+}
+
+it("includes the supplemental class options and required packages as stable resources", () => {
+  const packages = withTexyonSupplementalPackages({});
+  for (const file of Object.keys(requiredPackages.files)) {
+    expect(packages[file]).toBeInstanceOf(Uint8Array);
+  }
+  expect(packageText(packages["fleqn.clo"])).toContain("\\ProvidesFile{fleqn.clo}");
+  expect(withTexyonSupplementalPackages({})["fleqn.clo"]).toBe(packages["fleqn.clo"]);
+});
 
 it("opens the included file's root with the live draft and all project-local resources", () => {
   const image = new Uint8Array([1, 2, 3]);
@@ -46,9 +60,9 @@ it("selects the declared parent of a nested subfile and supplies offline package
   expect(input.files["unit-03/3.0.intro.tex"]).toBe(draft);
   expect(input.files["unit-03/3.0.intro"]).toBe("\\input{unit-03/3.0.intro.tex}\n");
   const files = withTexyonSupplementalPackages(input.files);
-  expect(files["subfiles.cls"]).toContain("\\ProvidesClass{subfiles}");
-  expect(files["subfiles.sty"]).toContain("\\ProvidesPackage{subfiles}");
-  expect(files["import.sty"]).toContain("\\ProvidesPackage{import}");
+  expect(packageText(files["subfiles.cls"])).toContain("\\ProvidesClass{subfiles}");
+  expect(packageText(files["subfiles.sty"])).toContain("\\ProvidesPackage{subfiles}");
+  expect(packageText(files["import.sty"])).toContain("\\ProvidesPackage{import}");
 });
 
 it("lets project-local packages override the bundled versions", () => {
@@ -75,6 +89,6 @@ it("resolves a standalone exam's graphics relative to its directory", () => {
   expect(input.files["figures/diagram.png"]).toBe(diagram);
   expect(input.files["review/figures/diagram.png"]).toBe(diagram);
   const files = withTexyonSupplementalPackages(input.files);
-  expect(files["exam.cls"]).toContain("\\ProvidesClass{exam}");
-  expect(files["ifthen.sty"]).toContain("\\ProvidesPackage{ifthen}");
+  expect(packageText(files["exam.cls"])).toContain("\\ProvidesClass{exam}");
+  expect(packageText(files["ifthen.sty"])).toContain("\\ProvidesPackage{ifthen}");
 });

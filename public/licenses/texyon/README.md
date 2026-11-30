@@ -73,3 +73,10 @@ from the [LaTeX3 kernel](https://ctan.org/pkg/l3kernel). These files and
 `ifthen.sty` match the versions in Texyon's TeX Live 2026 bundle. The
 TeX Live source archive above contains the complete upstream bases for
 these files. They are distributed under the [LPPL](LPPL-1.3c.txt).
+
+Typr supplements the seed pack with selected files from LaTeX base and
+required tools, graphics, AMS-LaTeX, mathtools, and xcolor. The files are
+unmodified and match the same [TeX Live bundle](https://bundles.texyon.org/texlive2026.ttb)
+digest listed above. The corresponding source is in the TeX Live source
+archive. The file paths and SHA-256 hashes are recorded in
+`vendor/texyon-packages/texlive-required.json` in Typr's source.
